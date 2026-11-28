@@ -433,8 +433,8 @@ const UNLOCK_CODE = 'DEMO123';
 const UNLOCK_KEY = 'loveAnimalUnlocked_v1';
 
 /* ================= 收费配置（卖家只需改这里，改完上传即可） ================= */
-const PAY_LINK = '';  // ← 1. 你的付款链接填这里（如卡密平台的商品页）。留空时点"购买"会提示未配置
-const PAY_NOTE = '付款后请按付款页提示获取解锁码，回到本页输入即可解锁';  // ← 2. 付款说明（可改）
+const PAY_LINK = 'pay.html';  // ← 1. 你的付款链接填这里（目前是本项目的付款页 pay.html；以后接微信支付/卡密平台时换成新链接）
+const PAY_NOTE = '付款后请按付款页提示联系卖家领取解锁码';  // ← 2. 付款说明（可改）
 const UNLOCK_CODE_HASHES = [
   'ac6ac0367f64f8f0b356b0d482caf684be1fb8f85dff321b402aac27a7377d24', // 演示码 DEMO123（正式上线可删）
   // ← 3. 用 admin.html「解锁码生成器」批量生成码表后，把"哈希配置"粘贴到这里
