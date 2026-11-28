@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解锁码生成器 · 恋爱测试卖家工具</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --bg1:#1b1035; --bg2:#3b1d6e; --bg3:#7b3fa0;
+    --card:rgba(255,255,255,.08); --card-border:rgba(255,255,255,.14);
+    --text:#f6f1ff; --dim:rgba(246,241,255,.62);
+    --mint:#7ee0c3; --mint-deep:#2a9d8f; --pink:#ff7ab8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:linear-gradient(165deg,var(--bg1),var(--bg2) 55%,var(--bg3) 100%);
+    background-attachment:fixed;color:var(--text);min-height:100vh;line-height:1.7;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:26px;font-weight:800;margin-bottom:6px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:24px}
+  .card{
+    background:var(--card);border:1px solid var(--card-border);border-radius:18px;
+    padding:22px 20px;margin-bottom:16px;backdrop-filter:blur(12px);
+  }
+  h2{font-size:15px;font-weight:700;margin-bottom:14px;letter-spacing:1px}
+  label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+  input{
+    width:100%;background:rgba(255,255,255,.07);border:1px solid var(--card-border);
+    border-radius:12px;color:var(--text);font-size:15px;padding:11px 14px;margin-bottom:14px;
+  }
+  input:focus{outline:none;border-color:var(--mint)}
+  .btn{
+    display:block;width:100%;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--mint),var(--mint-deep));color:#0c2b25;
+    font-size:15px;font-weight:700;letter-spacing:1px;padding:13px 0;
+    border-radius:999px;text-align:center;box-shadow:0 8px 20px rgba(126,224,195,.25);
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.small{display:inline-block;width:auto;padding:8px 16px;font-size:13px;letter-spacing:0;margin-top:10px}
+  .btn.pink{background:linear-gradient(135deg,var(--pink),#ff9a62);color:#fff;box-shadow:0 8px 20px rgba(255,122,184,.3)}
+  .btn.ghost{background:rgba(255,255,255,.1);color:var(--text);box-shadow:none;border:1px solid var(--card-border)}
+  textarea{
+    width:100%;height:180px;background:rgba(0,0,0,.35);border:1px solid var(--card-border);
+    border-radius:12px;color:var(--mint);font-family:Consolas,Monaco,monospace;
+    font-size:12.5px;padding:12px 14px;margin-top:8px;resize:vertical;line-height:1.6;
+  }
+  .step{display:flex;gap:12px;margin-bottom:14px;font-size:14px}
+  .step .n{
+    width:24px;height:24px;border-radius:50%;flex-shrink:0;margin-top:2px;
+    background:linear-gradient(135deg,var(--mint),var(--mint-deep));color:#0c2b25;
+    font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  }
+  .step b{color:var(--mint)}
+  .warn{
+    background:rgba(255,207,110,.1);border:1px solid rgba(255,207,110,.4);
+    border-radius:14px;padding:14px 16px;font-size:13px;color:#ffcf6e;margin-top:6px;
+  }
+  .hidden{display:none !important}
+  #toast{
+    position:fixed;left:50%;bottom:50px;transform:translateX(-50%) translateY(20px);
+    background:rgba(255,255,255,.95);color:#1b1035;font-size:13.5px;font-weight:600;
+    padding:10px 20px;border-radius:999px;z-index:110;opacity:0;pointer-events:none;transition:all .3s ease;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔑 解锁码生成器</h1>
+  <p class="sub">恋爱测试的卖家工具：批量生成解锁码 → 上传卡密平台售卖 → 把哈希贴进测试页，用户付款拿码即可解锁。</p>
+
+  <div class="card">
+    <h2>1 · 生成码表</h2>
+    <label>码前缀（建议不改）</label>
+    <input type="text" id="prefix" value="LOVE" maxlength="6">
+    <label>生成数量（一次生成 20-100 个备用）</label>
+    <input type="number" id="count" value="20" min="1" max="500">
+    <button class="btn" id="genBtn">生成解锁码</button>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <h2>2 · 你的码表（发给买家的解锁码）</h2>
+    <p style="font-size:13px;color:var(--dim)">把码表上传到卡密平台（如面包多等）作为"卡密"商品，用户付款后平台自动发一个码给 TA。码表请自己保存好、不要泄露。</p>
+    <textarea id="codesArea" readonly></textarea>
+    <button class="btn small" id="copyCodesBtn">复制码表</button>
+    <button class="btn small ghost" id="dlCodesBtn">下载 CSV（上传平台用）</button>
+
+    <h2 style="margin-top:22px">3 · 哈希配置（贴进测试页 index.html）</h2>
+    <p style="font-size:13px;color:var(--dim)">打开 <b>index.html</b>，搜索 <code>UNLOCK_CODE_HASHES</code>，把下面内容粘贴进那个数组里（保留原有的演示码行）。</p>
+    <textarea id="hashArea" readonly style="height:120px"></textarea>
+    <button class="btn small pink" id="copyHashBtn">复制哈希配置</button>
+
+    <div class="warn">⚠️ 最后别忘了：在 index.html 搜索 <code>PAY_LINK</code>，填入你的卡密商品链接，用户点"购买完整报告"就会跳转到付款页。</div>
+  </div>
+
+  <div class="card">
+    <h2>整体流程</h2>
+    <div class="step"><span class="n">1</span><span>在本页生成码表，<b>下载 CSV 上传到卡密平台</b>，设售价 ¥9.9，发布"卡密自动发货"商品</span></div>
+    <div class="step"><span class="n">2</span><span>把哈希配置粘贴进 <b>index.html</b>，并把 <b>PAY_LINK</b> 换成你的商品链接，上传网站</span></div>
+    <div class="step"><span class="n">3</span><span>用户测完 → 点击购买 → 跳转付款 → 平台自动发码 → 回到测试页输入 → <b>自动解锁</b>，全程无需你操作</span></div>
+    <div class="warn">说明：纯前端页面的付费锁理论上可以被懂技术的人绕过（改浏览器数据）。要绝对安全需要接后端（微信支付+服务器校验），那是下一阶段的升级。</div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ========== 纯 JS SHA-256（与 index.html 中一致） ========== */
+const SHA256_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function rotr32(x, n) { return (x >>> n) | (x << (32 - n)); }
+function sha256hex(str) {
+  const data = new TextEncoder().encode(str);
+  const l = data.length;
+  const total = Math.ceil((l + 1 + 8) / 64) * 64;
+  const msg = new Uint8Array(total);
+  msg.set(data);
+  msg[l] = 0x80;
+  const dv = new DataView(msg.buffer);
+  dv.setUint32(total - 8, Math.floor(l * 8 / 4294967296));
+  dv.setUint32(total - 4, (l * 8) >>> 0);
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a,
+      h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr32(w[i - 15], 7) ^ rotr32(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr32(w[i - 2], 17) ^ rotr32(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, hh = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+      const S0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + hh) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => x.toString(16).padStart(8, '0')).join('');
+}
+
+/* ========== 生成逻辑 ========== */
+const CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // 去掉易混淆的 I/O/0/1
+function randChar() {
+  const buf = new Uint32Array(1);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+  else buf[0] = Math.floor(Math.random() * 2 ** 32);
+  return CHARSET[buf[0] % CHARSET.length];
+}
+function genCode(prefix) {
+  let tail = '';
+  for (let i = 0; i < 8; i++) tail += randChar();
+  return prefix + '-' + tail;
+}
+
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function copyText(text, okMsg) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => toast('复制失败，请手动选择复制'));
+  } else {
+    toast('请手动选择复制');
+  }
+}
+
+let lastCodes = [];
+$('genBtn').addEventListener('click', () => {
+  const prefix = ($('prefix').value.trim() || 'LOVE').toUpperCase();
+  const count = Math.min(500, Math.max(1, Number($('count').value) || 20));
+  lastCodes = [];
+  for (let i = 0; i < count; i++) lastCodes.push(genCode(prefix));
+  $('codesArea').value = lastCodes.join('\n');
+  $('hashArea').value = lastCodes.map(c => `  '${sha256hex(c)}', // ${c}`).join('\n');
+  $('resultCard').classList.remove('hidden');
+  $('resultCard').scrollIntoView({ behavior: 'smooth' });
+  toast(`已生成 ${count} 个解锁码`);
+});
+$('copyCodesBtn').addEventListener('click', () => copyText($('codesArea').value, '✅ 码表已复制'));
+$('copyHashBtn').addEventListener('click', () => copyText($('hashArea').value, '✅ 哈希配置已复制，粘贴进 index.html'));
+$('dlCodesBtn').addEventListener('click', () => {
+  const csv = '解锁码\n' + lastCodes.join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '解锁码表.csv';
+  a.click();
+  toast('📥 CSV 已下载，上传到卡密平台即可');
+});
+</script>
+</body>
+</html>

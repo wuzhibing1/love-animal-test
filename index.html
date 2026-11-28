@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>你在爱情里，是哪一种动物？｜恋爱人格测试</title>
+<meta name="description" content="20道题测出你的依恋类型：金毛犬、海獭、猫、还是刺猬？获得你的专属恋爱说明书。">
+<!-- 微信分享预览（上线后把 og:image 换成已上传的图片链接） -->
+<meta property="og:title" content="你在爱情里，是哪一种动物？">
+<meta property="og:description" content="20道题测出你的恋爱人格，获得专属恋爱说明书。">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg1:#1b1035; --bg2:#3b1d6e; --bg3:#7b3fa0;
+    --card:rgba(255,255,255,.08); --card-border:rgba(255,255,255,.14);
+    --text:#f6f1ff; --text-dim:rgba(246,241,255,.62);
+    --accent:#ff7ab8; --accent2:#ff9a62;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:linear-gradient(165deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);
+    background-attachment:fixed;
+    color:var(--text);
+    min-height:100vh;
+    line-height:1.6;
+  }
+  #app{max-width:430px;margin:0 auto;min-height:100vh;padding:0 20px 40px;position:relative}
+
+  /* ========== 通用 ========== */
+  .hidden{display:none !important}
+  .fade-in{animation:fadeUp .5s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .btn{
+    display:block;width:100%;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-size:17px;font-weight:700;letter-spacing:1px;
+    padding:15px 0;border-radius:999px;text-align:center;
+    box-shadow:0 8px 24px rgba(255,122,184,.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{
+    background:rgba(255,255,255,.1);color:var(--text);
+    box-shadow:none;border:1px solid var(--card-border);
+    font-weight:600;
+  }
+  .card{
+    background:var(--card);border:1px solid var(--card-border);
+    border-radius:22px;padding:24px 22px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+
+  /* ========== 首页 ========== */
+  #landing{min-height:92vh;display:flex;flex-direction:column;justify-content:center;padding-top:32px}
+  .badge{
+    display:inline-block;align-self:flex-start;
+    font-size:12px;letter-spacing:2px;color:#ffd1e7;
+    border:1px solid rgba(255,122,184,.5);border-radius:999px;
+    padding:5px 14px;margin-bottom:22px;background:rgba(255,122,184,.12);
+  }
+  #landing h1{
+    font-size:34px;line-height:1.35;font-weight:800;margin-bottom:14px;
+    background:linear-gradient(120deg,#fff,#ffd1e7);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hook{color:var(--text-dim);font-size:15px;margin-bottom:26px}
+  .features{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+  .features span{
+    font-size:12.5px;color:var(--text);
+    background:rgba(255,255,255,.08);border:1px solid var(--card-border);
+    border-radius:999px;padding:6px 13px;
+  }
+  .animals-row{text-align:center;font-size:44px;letter-spacing:10px;margin-bottom:30px;animation:fadeUp .8s .2s ease both}
+  .note{color:var(--text-dim);font-size:12px;text-align:center;margin-top:14px}
+
+  /* ========== 答题页 ========== */
+  #quiz{padding-top:22px}
+  .quiz-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .back-btn{
+    background:none;border:1px solid var(--card-border);color:var(--text);
+    width:38px;height:38px;border-radius:12px;font-size:16px;cursor:pointer;flex-shrink:0;
+  }
+  .progress-wrap{flex:1}
+  .progress-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+  .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s ease}
+  .progress-count{font-size:12px;color:var(--text-dim);margin-top:6px;text-align:right}
+  #question-card{padding:30px 22px}
+  .q-num{font-size:12px;color:var(--accent);letter-spacing:2px;font-weight:700;margin-bottom:12px}
+  .q-text{font-size:19px;font-weight:600;line-height:1.55;margin-bottom:26px;min-height:59px}
+  .options{display:flex;flex-direction:column;gap:12px}
+  .option{
+    width:100%;text-align:left;background:rgba(255,255,255,.07);
+    border:1px solid var(--card-border);border-radius:16px;
+    color:var(--text);font-size:15px;padding:14px 16px;cursor:pointer;
+    transition:all .15s ease;font-family:inherit;
+  }
+  .option:hover{border-color:var(--accent)}
+  .option.selected{
+    border-color:var(--accent);background:rgba(255,122,184,.18);
+    box-shadow:0 0 0 1px var(--accent) inset;
+  }
+
+  /* ========== 结果页 ========== */
+  #result{padding-top:30px}
+  .r-hero{text-align:center;padding:34px 22px 28px;margin-bottom:16px;position:relative;overflow:hidden}
+  .r-emoji{font-size:92px;line-height:1.2;animation:float 3s ease-in-out infinite;display:block}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .r-type-chip{
+    display:inline-block;margin:14px auto 6px;font-size:13px;font-weight:700;letter-spacing:1px;
+    color:#fff;padding:6px 18px;border-radius:999px;
+  }
+  .r-title{font-size:28px;font-weight:800;margin-bottom:4px}
+  .r-sub{font-size:14px;color:var(--text-dim);margin-bottom:14px}
+  .r-tagline{font-size:15px;font-weight:600;color:#ffd1e7}
+  .r-section{margin-bottom:16px}
+  .r-section h3{font-size:12px;letter-spacing:3px;color:var(--text-dim);font-weight:700;margin-bottom:12px;text-align:center}
+  .r-intro{font-size:15px;color:var(--text);line-height:1.8}
+  .trait-item{
+    display:flex;align-items:flex-start;gap:10px;padding:13px 16px;margin-bottom:10px;
+    background:rgba(255,255,255,.06);border:1px solid var(--card-border);border-radius:14px;font-size:14.5px;
+  }
+  .trait-item .dot{color:var(--accent);font-size:13px;margin-top:2px}
+
+  /* 付费解锁区 */
+  .premium-locked{
+    border:1.5px dashed rgba(255,122,184,.55);border-radius:22px;
+    padding:26px 22px;text-align:center;margin-top:6px;
+    background:rgba(255,122,184,.06);
+  }
+  .lock-icon{font-size:34px;display:block;margin-bottom:8px}
+  .premium-locked .p-title{font-size:17px;font-weight:700;margin-bottom:4px}
+  .premium-locked .p-price{font-size:13px;color:var(--text-dim);margin-bottom:16px}
+  .p-list{text-align:left;margin:0 auto 20px;max-width:280px}
+  .p-list div{font-size:14px;color:var(--text-dim);padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
+  .p-list div:last-child{border-bottom:none}
+  .demo-hint{font-size:11.5px;color:var(--text-dim);margin-top:10px}
+
+  /* 解锁后的报告 */
+  .premium-open .r-section{margin-bottom:16px}
+  .p-head{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:10px}
+  .p-head .n{
+    width:22px;height:22px;border-radius:50%;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700;
+  }
+  .p-body{font-size:14.5px;line-height:1.85;color:var(--text)}
+  .p-body li{margin-bottom:8px;margin-left:18px}
+  .quote{
+    margin-top:14px;padding:18px 20px;border-radius:16px;position:relative;
+    background:rgba(255,255,255,.07);border:1px solid var(--card-border);
+    font-size:15px;line-height:1.8;font-style:italic;
+  }
+  .quote::before{content:"“";font-size:40px;color:var(--accent);line-height:0;vertical-align:-14px;margin-right:6px}
+  .unlocked-tag{
+    display:inline-block;font-size:11px;color:#7ee0c3;border:1px solid rgba(126,224,195,.4);
+    border-radius:999px;padding:3px 10px;margin-bottom:8px;letter-spacing:1px;
+  }
+  .share-report-block{margin-top:18px;text-align:center}
+  .share-badge{
+    display:inline-block;font-size:12px;letter-spacing:1px;color:#7ee0c3;
+    border:1px solid rgba(126,224,195,.4);border-radius:999px;
+    padding:4px 14px;margin-bottom:14px;background:rgba(126,224,195,.08);
+  }
+  .divider{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:var(--text-dim);font-size:12px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.15)}
+  .mint-btn{
+    background:linear-gradient(135deg,#7ee0c3,#2a9d8f);color:#0c2b25;
+    box-shadow:0 8px 22px rgba(126,224,195,.25);
+  }
+  .share-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .share-label{font-size:13px;color:var(--text-dim);flex-shrink:0}
+  .share-name-input{flex:1;margin-bottom:0 !important}
+  .share-link-box{margin-top:12px}
+  .share-link-box .code-input{font-size:12px;letter-spacing:0;margin-bottom:10px}
+
+  /* 操作按钮 */
+  .actions{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+  .actions .row{display:flex;gap:12px}
+  .actions .row .btn{flex:1}
+
+  /* ========== 加载动画 ========== */
+  #loading{
+    position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:22px;
+    background:rgba(20,10,40,.96);
+  }
+  .spinner{
+    width:52px;height:52px;border-radius:50%;
+    border:4px solid rgba(255,122,184,.25);border-top-color:var(--accent);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-text{font-size:15px;color:var(--text-dim);letter-spacing:2px}
+  .loading-text span{animation:blink 1.2s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+  /* ========== 弹窗 ========== */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    background:rgba(10,5,25,.75);padding:24px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .modal-box{width:100%;max-width:340px;background:#241448;border:1px solid var(--card-border);border-radius:22px;padding:28px 24px;position:relative}
+  .modal-close{
+    position:absolute;top:12px;right:14px;background:none;border:none;color:var(--text-dim);
+    font-size:20px;cursor:pointer;line-height:1;
+  }
+  .modal-box h4{font-size:18px;margin-bottom:6px}
+  .modal-box .m-sub{font-size:13px;color:var(--text-dim);margin-bottom:18px}
+  .code-input{
+    width:100%;background:rgba(255,255,255,.08);border:1px solid var(--card-border);
+    border-radius:14px;color:var(--text);font-size:18px;letter-spacing:4px;
+    padding:13px 16px;text-align:center;margin-bottom:16px;font-family:inherit;
+  }
+  .code-input:focus{outline:none;border-color:var(--accent)}
+  .err-msg{color:#ff8f8f;font-size:12.5px;text-align:center;margin-bottom:10px;min-height:18px}
+  #shareModal .modal-box{max-width:320px;text-align:center}
+  #shareCardImg{width:100%;border-radius:14px;display:block;margin-bottom:14px}
+  .share-tip{font-size:12px;color:var(--text-dim);margin-top:12px}
+
+  /* ========== 其他 ========== */
+  #toast{
+    position:fixed;left:50%;bottom:60px;transform:translateX(-50%) translateY(20px);
+    background:rgba(255,255,255,.95);color:#1b1035;font-size:13.5px;font-weight:600;
+    padding:10px 20px;border-radius:999px;z-index:110;opacity:0;pointer-events:none;
+    transition:all .3s ease;white-space:nowrap;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;color:rgba(246,241,255,.35);font-size:11.5px;margin-top:36px;line-height:1.9}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 首页 -->
+  <section id="landing" class="fade-in">
+    <div class="badge">依恋类型 × 恋爱人格</div>
+    <h1>你在爱情里，<br>是哪一种动物？</h1>
+    <p class="hook">为什么有人一恋爱就患得患失，有人一靠近就想逃？<br>你人生第一段亲密关系，早已写好了答案。</p>
+    <div class="animals-row">🐕 🦦 🐱 🦔</div>
+    <div class="features">
+      <span>📝 20 道题 · 约 3 分钟</span>
+      <span>🔍 测出你的依恋类型</span>
+      <span>💌 获得专属恋爱说明书</span>
+    </div>
+    <button class="btn" id="startBtn">开始测试 →</button>
+    <p class="note">单身也没关系：请想象过去或未来的恋爱场景作答</p>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="quiz" class="hidden">
+    <div class="quiz-top">
+      <button class="back-btn" id="backBtn" title="上一题">←</button>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-count" id="progressCount">1 / 20</div>
+      </div>
+    </div>
+    <div class="card" id="question-card">
+      <div class="q-num" id="qNum">Q01</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="options"></div>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="result" class="hidden"></section>
+
+  <footer>
+    本测试为趣味心理测试，结果仅供娱乐参考，不构成专业心理诊断<br>
+    © 2026 你的品牌名 · 保留所有权利
+  </footer>
+</div>
+
+<!-- 加载动画 -->
+<div id="loading" class="hidden">
+  <div class="spinner"></div>
+  <div class="loading-text">正在解析你的依恋模式<span>…</span></div>
+</div>
+
+<!-- 解锁弹窗 -->
+<div id="unlockModal" class="modal hidden">
+  <div class="modal-box">
+    <button class="modal-close" data-close>✕</button>
+    <h4>🔒 解锁完整报告</h4>
+    <p class="m-sub">6 大板块 · 你的专属恋爱说明书</p>
+    <button class="btn" id="buyBtn">💰 购买完整报告 · ¥9.9</button>
+    <p class="demo-hint" id="payNote"></p>
+    <div class="divider"><span>已付款？输入解锁码</span></div>
+    <input type="text" class="code-input" id="codeInput" placeholder="输入解锁码" autocomplete="off">
+    <div class="err-msg" id="errMsg"></div>
+    <button class="btn ghost" id="unlockBtn">确认解锁</button>
+    <p class="demo-hint">演示版本：输入 DEMO123 可免费预览</p>
+  </div>
+</div>
+
+<!-- 分享完整报告弹窗 -->
+<div id="shareReportModal" class="modal hidden">
+  <div class="modal-box">
+    <button class="modal-close" data-close>✕</button>
+    <h4>📤 分享你的完整报告</h4>
+    <p class="m-sub">朋友打开链接就能看到你的完整报告（含付费内容），也可能会好奇自己的类型</p>
+    <div class="share-row">
+      <span class="share-label">你的名字</span>
+      <input type="text" class="code-input share-name-input" id="shareNickInput" placeholder="朋友看到的名字（可不填）" maxlength="12">
+    </div>
+    <button class="btn" id="genShareLinkBtn">生成分享链接</button>
+    <p class="demo-hint" id="shareLinkHint"></p>
+    <div class="share-link-box hidden" id="shareLinkBox">
+      <input type="text" class="code-input" id="shareLinkText" readonly>
+      <button class="btn mint-btn" id="copyShareLinkBtn">复制链接</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分享卡片弹窗 -->
+<div id="shareModal" class="modal hidden">
+  <div class="modal-box">
+    <button class="modal-close" data-close>✕</button>
+    <h4>你的恋爱人格卡片</h4>
+    <p class="m-sub">长按图片保存，分享到朋友圈吧</p>
+    <img id="shareCardImg" alt="恋爱人格分享卡片">
+    <button class="btn" id="saveCardBtn">保存图片</button>
+    <p class="share-tip">提示：在微信内请长按上方图片保存</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 题目（原创，2 个维度各 10 题） ================= */
+const QUESTIONS = [
+  // 焦虑维度：害怕被抛弃、需要反复确认
+  { t: 'TA超过两个小时没回消息，我就开始坐立不安，脑补各种可能。', d: 'A' },
+  { t: '恋爱中，我总希望和对方保持高频率的联系。', d: 'A' },
+  { t: '对方太黏人时，我会感到窒息，想躲开。', d: 'V' },
+  { t: '我经常需要确认：TA是不是还喜欢我。', d: 'A' },
+  { t: '我不太愿意和恋人分享内心深处的感受。', d: 'V' },
+  { t: '对方稍微冷淡一点，我就会怀疑关系是不是出了问题。', d: 'A' },
+  { t: '吵架时我更想一个人待着，而不是立刻和好。', d: 'V' },
+  { t: '我常常担心自己不够好，害怕被对方嫌弃。', d: 'A' },
+  { t: '我觉得一个人生活也很自在，恋爱不是必需品。', d: 'V' },
+  { t: '恋爱中我很容易吃醋。', d: 'A' },
+  { t: '当关系要更进一步（见家长、谈未来）时，我会下意识想逃。', d: 'V' },
+  { t: '我需要对方经常表达爱意，才会有安全感。', d: 'A' },
+  { t: '我不习惯依赖别人，自己的事情自己扛。', d: 'V' },
+  { t: '我害怕对方有一天会突然离开我。', d: 'A' },
+  { t: '关系太亲密会让我有点不自在。', d: 'V' },
+  { t: '如果吵架了，我会特别焦虑，想立刻说清楚和好。', d: 'A' },
+  { t: '我很少主动说"我想你""我爱你"之类的话。', d: 'V' },
+  { t: '我总觉得别人不会像我需要TA那样需要我。', d: 'A' },
+  { t: '当对方想深入了解我时，我会不自觉地转移话题。', d: 'V' },
+  { t: '我觉得恋爱中保持一点距离，感情才能长久。', d: 'V' },
+];
+const OPTION_LABELS = ['非常不符合','比较不符合','不确定','比较符合','非常符合'];
+
+/* ================= 结果文案 ================= */
+const RESULTS = {
+  secure: {
+    label: '安全型依恋', animal: '金毛犬', emoji: '🐕',
+    pct: '人群中约 50% 的稳定恋人',
+    tagline: '感情里的定海神针',
+    accent: ['#ffb64d', '#ff8e3c'],
+    intro: '你在亲密关系中情绪稳定、充满信任，既能安心依赖，也能给对方空间。你相信爱，也相信自己值得被爱。安全型约占人群的一半，是最健康的依恋模式。',
+    traits: ['恋爱中情绪稳定，不折腾、不试探','能自然地说出爱与想念','遇到矛盾倾向于主动沟通解决'],
+    premium: {
+      analysis: '你在感情里有一种难得的松弛感：不查岗、不冷战、不玩消失。这不是因为不在乎，而是你的内心足够安全，知道关系经得起暂时的距离。你的伴侣往往形容你"让人安心"——这是亲密关系里最高级别的评价。',
+      strengths: ['情绪价值稳定：你是伴侣的定海神针','边界感清晰：亲密而不窒息','修复能力强：吵架后能主动搭台阶'],
+      traps: ['过度包容：小心把对方"惯"出坏习惯','习惯性妥协：压抑自己的真实需求','低估自己的价值：你值得被同样用心对待'],
+      match: '最适合你的伴侣：安全型或焦虑型。安全型让你相处最轻松；焦虑型会被你的稳定治愈，你们天然互补。与回避型相处时，你需要多给对方空间，不要追得太紧。',
+      actions: ['偶尔也试着表达自己的需求，别总做"懂事"的一方','当对方回避时，给空间但不消失，明确表达"我在这里"','保持你的稳定，这本身就是最大的魅力'],
+      quote: '和你在一起，我可以放心做自己。',
+    },
+  },
+  anxious: {
+    label: '焦虑型依恋', animal: '海獭', emoji: '🦦',
+    pct: '人群中约 20% 的炽热爱人',
+    tagline: '渴望紧紧拥抱的爱人',
+    accent: ['#ff7ab8', '#ff5f8f'],
+    intro: '你对亲密的需求强烈而炽热，害怕分离、害怕冷落，需要很多很多确认才能安心。你的爱像海獭牵着手睡觉——怕一松手，对方就漂走了。',
+    traits: ['高敏感：秒懂对方的情绪变化','需要频繁确认"你还爱我吗"','容易把小事放大成"TA不爱我了"'],
+    premium: {
+      analysis: '你不是"作"，你只是太害怕失去。你的雷达全天候扫描对方的语气、表情、回复速度——这不是缺点，而是你对爱的极度认真。问题在于：你越用力握紧，越想确认，对方越容易感到压力，最后真的应验了你最害怕的事。',
+      strengths: ['共情力极强，是绝佳的倾听者','爱得热烈而忠诚，愿意为爱付出','对关系高度投入，能敏锐发现感情中的问题'],
+      traps: ['夺命连环call：对方没回消息时的脑补风暴','试探式提问："你是不是不爱我了"的自我应验','把对方的正常独处解读为疏远'],
+      match: '最适合你的伴侣：安全型。安全型能接住你的不安，给你稳定回应，你会慢慢松弛下来。警惕回避型——"焦虑追、回避逃"是心理学上最著名的虐恋循环，你会被消耗到怀疑人生。',
+      actions: ['感到不安时先问自己：证据是什么？还是只是想象？','把"你是不是不爱我了"换成"我需要一点确认，抱抱我好吗"','培养一件恋爱之外的"定海神针"：一项爱好或事业，让安全感不全押在关系上'],
+      quote: '我的黏人不是因为怀疑你，而是因为太在乎你。请给我多一点的回应，我会还你加倍的温柔。',
+    },
+  },
+  avoidant: {
+    label: '回避型依恋', animal: '猫', emoji: '🐱',
+    pct: '人群中约 25% 的独立恋人',
+    tagline: '独立优雅的独行侠',
+    accent: ['#6ea8ff', '#5b7cfa'],
+    intro: '你重视独立与空间，不习惯依赖，也不轻易表露脆弱。你并非没有感情，只是习惯把情绪收起来自己消化，像猫一样——爱你，但保持距离。',
+    traits: ['独处是充电，亲密是消耗','很少说"我想你"，但心里有','对"被控制"高度敏感'],
+    premium: {
+      analysis: '你习惯了一个人解决所有事，因为你早就学会：依赖别人，不如靠自己。所以当关系变深时，你的第一反应不是喜悦，而是警惕——"太近了，会不会受伤？"你逃开的往往不是那个人，而是失控的感觉。',
+      strengths: ['独立清醒，不会恋爱脑','情绪自给自足，不给伴侣添乱','边界感清晰，尊重对方的空间'],
+      traps: ['一言不合就消失：用冷处理代替沟通','情感封印：把"我需要你"永远咽回肚子里','恋爱到一定程度就想逃：把正常进展误判为"被控制"'],
+      match: '最适合你的伴侣：安全型。安全型不追不逼，给你恰到好处的空间，又不让你孤单。远离焦虑型对你和对方都更好——TA的连环确认会触发你的逃离本能，形成追逃死循环。',
+      actions: ['试着每周说一次"我想你"或"有你真好"，从最小的表达开始练习','想逃的时候，先告诉对方"我需要一点空间，不是不要你"，说完再撤','允许自己偶尔示弱一次，看看天会不会塌下来——大概率不会'],
+      quote: '我不说想你，不是不想你；我躲开的时候，其实最需要的是你不走。',
+    },
+  },
+  fearful: {
+    label: '恐惧型依恋', animal: '刺猬', emoji: '🦔',
+    pct: '人群中约 5% 的稀有灵魂',
+    tagline: '渴望靠近又害怕受伤',
+    accent: ['#7ee0c3', '#4ec4a8'],
+    intro: '你想要亲密，又害怕亲密；靠近了不安，远离了孤独。你是四种类型中最矛盾、也最稀有的存在。你的爱像刺猬：渴望拥抱，又竖起尖刺。',
+    traits: ['忽冷忽热：推开后又后悔','内心戏丰富：脑内小剧场永不停播','对关系既渴望又警惕'],
+    premium: {
+      analysis: '你身上同时住着"想爱"和"怕伤"两个人格。每次心动，都伴随警报："别陷进去，最后会受伤的。"所以你总在关系最甜蜜时突然抽离，在对方离开时又疯狂想念。这不是作，是小时候的你在用老办法保护现在的你。',
+      strengths: ['感受力极深，爱起来刻骨铭心','直觉敏锐，能看穿虚情假意','一旦真正信任，会是最忠诚的伴侣'],
+      traps: ['预演分手：在没发生前先推开对方，"反正是我先走的"','自我应验：用忽冷忽热测试对方，直到把TA逼走','封闭心门：被伤过一次，就再也不让任何人靠近'],
+      match: '最适合你的伴侣：安全型——这是唯一能"接住"你的类型。TA的稳定不会因你的推开而离开，你才会慢慢相信：原来爱可以不受伤。与同样类型的人相爱，大概率是互相折磨。',
+      actions: ['想推开对方时，等24小时再做决定，让情绪先落地','学会说"我害怕了"，而不是"我们分手吧"——说出恐惧，恐惧就小了一半','记住一个事实：不是所有人都像曾经伤害你的那个人'],
+      quote: '我推开你的时候，是我最需要你的时刻。请不要走，但请给我一点点空间。',
+    },
+  },
+};
+const TYPE_KEY = { A: 'anxiety', V: 'avoidance' };
+
+/* ================= 状态 ================= */
+let current = 0;
+const answers = [];   // 每题的 1~5 分
+let myType = null;
+const UNLOCK_CODE = 'DEMO123';
+const UNLOCK_KEY = 'loveAnimalUnlocked_v1';
+
+/* ================= 收费配置（卖家只需改这里，改完上传即可） ================= */
+const PAY_LINK = '';  // ← 1. 你的付款链接填这里（如卡密平台的商品页）。留空时点"购买"会提示未配置
+const PAY_NOTE = '付款后请按付款页提示获取解锁码，回到本页输入即可解锁';  // ← 2. 付款说明（可改）
+const UNLOCK_CODE_HASHES = [
+  'ac6ac0367f64f8f0b356b0d482caf684be1fb8f85dff321b402aac27a7377d24', // 演示码 DEMO123（正式上线可删）
+  // ← 3. 用 admin.html「解锁码生成器」批量生成码表后，把"哈希配置"粘贴到这里
+];
+
+/* ================= 纯 JS SHA-256（无需服务器，本地 file:// 也能用） ================= */
+const SHA256_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function rotr32(x, n) { return (x >>> n) | (x << (32 - n)); }
+function sha256hex(str) {
+  const data = new TextEncoder().encode(str);
+  const l = data.length;
+  const total = Math.ceil((l + 1 + 8) / 64) * 64;
+  const msg = new Uint8Array(total);
+  msg.set(data);
+  msg[l] = 0x80;
+  const dv = new DataView(msg.buffer);
+  const bitLenHi = Math.floor(l * 8 / 4294967296);
+  dv.setUint32(total - 8, bitLenHi);
+  dv.setUint32(total - 4, (l * 8) >>> 0);
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a,
+      h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr32(w[i - 15], 7) ^ rotr32(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr32(w[i - 2], 17) ^ rotr32(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, hh = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+      const S0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + hh) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => x.toString(16).padStart(8, '0')).join('');
+}
+function isCodeValid(code) {
+  const c = code.trim().toUpperCase();
+  if (!c) return false;
+  return UNLOCK_CODE_HASHES.includes(sha256hex(c));
+}
+
+/* ================= 元素 ================= */
+const $ = id => document.getElementById(id);
+const landing = $('landing'), quiz = $('quiz'), result = $('result'), loading = $('loading');
+
+/* ================= 答题逻辑 ================= */
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  $('qNum').textContent = 'Q' + String(current + 1).padStart(2, '0');
+  $('qText').textContent = q.t;
+  $('progressFill').style.width = (current / QUESTIONS.length * 100) + '%';
+  $('progressCount').textContent = (current + 1) + ' / ' + QUESTIONS.length;
+  $('backBtn').style.visibility = current === 0 ? 'hidden' : 'visible';
+
+  const opts = $('options');
+  opts.innerHTML = '';
+  OPTION_LABELS.forEach((label, i) => {
+    const b = document.createElement('button');
+    b.className = 'option' + (answers[current] === i + 1 ? ' selected' : '');
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      answers[current] = i + 1;
+      [...opts.children].forEach(o => o.classList.remove('selected'));
+      b.classList.add('selected');
+      setTimeout(() => {
+        if (current < QUESTIONS.length - 1) {
+          current++;
+          animateQuestion();
+        } else {
+          finishQuiz();
+        }
+      }, 220);
+    });
+    opts.appendChild(b);
+  });
+}
+function animateQuestion() {
+  const card = $('question-card');
+  card.style.animation = 'none';
+  void card.offsetWidth; // 重启动画
+  card.style.animation = 'fadeUp .4s ease both';
+  renderQuestion();
+}
+function back() {
+  if (current > 0) { current--; animateQuestion(); }
+}
+
+function finishQuiz() {
+  let anxiety = 0, avoidance = 0;
+  QUESTIONS.forEach((q, i) => {
+    const v = answers[i] || 3;
+    if (TYPE_KEY[q.d] === 'anxiety') anxiety += v; else avoidance += v;
+  });
+  // 临界值：每题均分 3 → 维度总分 30
+  myType = (anxiety > 30 && avoidance > 30) ? 'fearful'
+         : (anxiety > 30) ? 'anxious'
+         : (avoidance > 30) ? 'avoidant'
+         : 'secure';
+  showLoading();
+  setTimeout(showResult, 1800);
+}
+function showLoading() {
+  quiz.classList.add('hidden');
+  loading.classList.remove('hidden');
+}
+
+/* ================= 结果页 ================= */
+function showResult() {
+  loading.classList.add('hidden');
+  result.classList.remove('hidden');
+  result.scrollIntoView({ behavior: 'smooth' });
+  const r = RESULTS[myType];
+  document.documentElement.style.setProperty('--accent', r.accent[0]);
+  document.documentElement.style.setProperty('--accent2', r.accent[1]);
+
+  const unlocked = localStorage.getItem(UNLOCK_KEY) === '1';
+  result.innerHTML = `
+    <div class="card r-hero fade-in">
+      <span class="r-emoji">${r.emoji}</span>
+      <span class="r-type-chip" style="background:linear-gradient(135deg,${r.accent[0]},${r.accent[1]})">${r.label} · ${r.animal}</span>
+      <div class="r-title">你是「${r.animal}」</div>
+      <div class="r-sub">${r.pct}</div>
+      <div class="r-tagline">「${r.tagline}」</div>
+    </div>
+
+    <div class="card r-section fade-in" style="animation-delay:.1s">
+      <h3>你的恋爱底色</h3>
+      <p class="r-intro">${r.intro}</p>
+    </div>
+
+    <div class="card r-section fade-in" style="animation-delay:.18s">
+      <h3>三大核心特征</h3>
+      ${r.traits.map(t => `<div class="trait-item"><span class="dot">✦</span><span>${t}</span></div>`).join('')}
+    </div>
+
+    <div id="premiumArea" class="card r-section fade-in" style="animation-delay:.26s"></div>
+
+    <div class="actions fade-in" style="animation-delay:.34s">
+      <button class="btn" id="shareBtn">💌 分享给TA / 好友</button>
+      <div class="row">
+        <button class="btn ghost" id="cardBtn">🎴 生成分享卡片</button>
+        <button class="btn ghost" id="retryBtn">🔄 重新测试</button>
+      </div>
+    </div>`;
+
+  $('shareBtn').addEventListener('click', shareResult);
+  $('cardBtn').addEventListener('click', generateCard);
+  $('retryBtn').addEventListener('click', retry);
+
+  if (unlocked) renderPremium(true); else renderPremiumLocked();
+}
+
+function renderPremiumLocked() {
+  $('premiumArea').innerHTML = `
+    <div class="premium-locked">
+      <span class="lock-icon">🔒</span>
+      <div class="p-title">你的专属恋爱说明书</div>
+      <div class="p-price">完整报告 · 6 大板块 · ¥9.9</div>
+      <div class="p-list">
+        <div>📖 你的恋爱模式深度解析</div>
+        <div>💪 你的 3 个恋爱优势</div>
+        <div>⚠️ 你的 3 个恋爱雷区</div>
+        <div>💞 最适合你的伴侣类型</div>
+        <div>📝 恋爱行动清单</div>
+        <div>💌 给伴侣的一句话</div>
+      </div>
+      <button class="btn" id="openUnlockBtn">解锁完整报告 · ¥9.9</button>
+      <p class="demo-hint">演示版本：输入 DEMO123 可免费预览</p>
+    </div>`;
+  $('openUnlockBtn').addEventListener('click', () => openUnlock());
+}
+
+function renderPremium(unlocked) {
+  const r = RESULTS[myType].premium;
+  $('premiumArea').innerHTML = `
+    ${unlocked ? '<span class="unlocked-tag">✔ 完整报告已解锁</span>' : ''}
+    <div class="p-head"><span class="n">1</span>你的恋爱模式</div>
+    <p class="p-body">${r.analysis}</p>
+    <div style="height:14px"></div>
+    <div class="p-head"><span class="n">2</span>你的恋爱优势</div>
+    <ul class="p-body">${r.strengths.map(s => `<li>${s}</li>`).join('')}</ul>
+    <div style="height:14px"></div>
+    <div class="p-head"><span class="n">3</span>你的恋爱雷区</div>
+    <ul class="p-body">${r.traps.map(s => `<li>${s}</li>`).join('')}</ul>
+    <div style="height:14px"></div>
+    <div class="p-head"><span class="n">4</span>最佳匹配类型</div>
+    <p class="p-body">${r.match}</p>
+    <div style="height:14px"></div>
+    <div class="p-head"><span class="n">5</span>恋爱行动清单</div>
+    <ul class="p-body">${r.actions.map(s => `<li>${s}</li>`).join('')}</ul>
+    <div style="height:14px"></div>
+    <div class="p-head"><span class="n">6</span>给伴侣的一句话</div>
+    <div class="quote">${r.quote}</div>
+    ${unlocked ? `
+    <div class="share-report-block">
+      <button class="btn" id="shareReportBtn">📤 把我的完整报告分享给朋友</button>
+      <p class="demo-hint">朋友打开链接即可查看你的完整报告，TA 可能也想测测自己</p>
+    </div>` : ''}`;
+  if (unlocked) {
+    const b = $('shareReportBtn');
+    if (b) b.addEventListener('click', openShareReport);
+  }
+}
+
+/* ================= 解锁 ================= */
+function openUnlock() {
+  $('unlockModal').classList.remove('hidden');
+  $('errMsg').textContent = '';
+  $('codeInput').value = '';
+  $('payNote').textContent = PAY_NOTE;
+  setTimeout(() => $('codeInput').focus(), 100);
+}
+function closeModals() {
+  [ 'unlockModal', 'shareModal', 'shareReportModal' ].forEach(id => $(id).classList.add('hidden'));
+}
+/* 购买：跳转到卖家配置的付款链接 */
+$('buyBtn').addEventListener('click', () => {
+  if (!PAY_LINK) {
+    toast('⚠️ 卖家尚未配置付款链接');
+    return;
+  }
+  location.href = PAY_LINK;  // 同页跳转，用户付款后返回本页输入解锁码
+});
+$('unlockBtn').addEventListener('click', () => {
+  const code = $('codeInput').value.trim().toUpperCase();
+  if (isCodeValid(code)) {
+    localStorage.setItem(UNLOCK_KEY, '1');
+    $('unlockModal').classList.add('hidden');
+    renderPremium(true);
+    toast('🎉 解锁成功，完整报告已送达');
+  } else {
+    $('errMsg').textContent = '解锁码不正确，请检查后重试';
+  }
+});
+$('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlockBtn').click(); });
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
+[ $('unlockModal'), $('shareModal'), $('shareReportModal') ].forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
+
+/* ================= 分享完整报告（晒报告传播模式） ================= */
+function openShareReport() {
+  $('shareReportModal').classList.remove('hidden');
+  $('shareLinkBox').classList.add('hidden');
+  $('shareLinkHint').textContent = '';
+  $('shareNickInput').value = localStorage.getItem('loveAnimalNick') || '';
+}
+function buildShareLink(nick) {
+  const base = location.origin + location.pathname;
+  return base + '?share=' + myType + '&by=' + encodeURIComponent(nick || '一位朋友');
+}
+$('genShareLinkBtn').addEventListener('click', () => {
+  const nick = $('shareNickInput').value.trim();
+  if (nick) localStorage.setItem('loveAnimalNick', nick);
+  $('shareLinkText').value = buildShareLink(nick);
+  $('shareLinkBox').classList.remove('hidden');
+  $('shareLinkHint').textContent = '把链接发给朋友，TA 打开就能看到你的完整报告';
+});
+$('copyShareLinkBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('shareLinkText').value);
+    toast('✅ 链接已复制，去发给朋友吧');
+  } catch (e) {
+    $('shareLinkText').select();
+    toast('请长按/手动复制链接');
+  }
+});
+
+/* ================= 分享 ================= */
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+async function shareResult() {
+  const r = RESULTS[myType];
+  const text = `我在爱情里是${r.emoji} ${r.animal}（${r.label}）！你的恋爱人格是哪一种动物？`;
+  const url = location.href;
+  if (navigator.share) {
+    try { await navigator.share({ title: '你在爱情里，是哪一种动物？', text, url }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(text + ' ' + url);
+    toast('✅ 已复制链接，去粘贴给TA吧');
+  } catch (e) {
+    prompt('复制以下内容分享：', text + ' ' + url);
+  }
+}
+
+/* ================= 分享卡片（Canvas） ================= */
+function generateCard() {
+  const r = RESULTS[myType];
+  const W = 560, H = 960;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  // 背景渐变（按类型配色）
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#1b1035'); g.addColorStop(.55, '#3b1d6e'); g.addColorStop(1, '#241448');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // 装饰圆
+  ctx.globalAlpha = .12;
+  ctx.fillStyle = r.accent[0];
+  ctx.beginPath(); ctx.arc(W - 60, 120, 130, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = r.accent[1];
+  ctx.beginPath(); ctx.arc(50, H - 120, 150, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // 顶部标题
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(246,241,255,.75)';
+  ctx.font = '26px "Microsoft YaHei", sans-serif';
+  ctx.fillText('我的恋爱人格测试结果', W / 2, 90);
+
+  // 类型徽章
+  const chipG = ctx.createLinearGradient(W / 2 - 150, 0, W / 2 + 150, 0);
+  chipG.addColorStop(0, r.accent[0]); chipG.addColorStop(1, r.accent[1]);
+  ctx.fillStyle = chipG;
+  const chipW = 340, chipH = 52, chipY = 128;
+  roundRect(ctx, W / 2 - chipW / 2, chipY, chipW, chipH, 26); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 24px "Microsoft YaHei", sans-serif';
+  ctx.fillText(`${r.label} · ${r.animal}`, W / 2, chipY + 35);
+
+  // 动物 emoji
+  ctx.font = '150px serif';
+  ctx.fillText(r.emoji, W / 2, 330);
+
+  // 主标题
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 44px "Microsoft YaHei", sans-serif';
+  ctx.fillText(`你是「${r.animal}」`, W / 2, 430);
+  ctx.fillStyle = 'rgba(246,241,255,.65)';
+  ctx.font = '26px "Microsoft YaHei", sans-serif';
+  ctx.fillText(r.pct, W / 2, 480);
+  ctx.fillStyle = r.accent[0];
+  ctx.font = 'bold 26px "Microsoft YaHei", sans-serif';
+  ctx.fillText(`「${r.tagline}」`, W / 2, 528);
+
+  // 分隔线
+  ctx.strokeStyle = 'rgba(255,255,255,.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(70, 570); ctx.lineTo(W - 70, 570); ctx.stroke();
+
+  // 特征
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(246,241,255,.55)';
+  ctx.font = '24px "Microsoft YaHei", sans-serif';
+  ctx.fillText('· 你的恋爱底色 ·', 70, 620);
+  ctx.fillStyle = '#f6f1ff';
+  ctx.font = '25px "Microsoft YaHei", sans-serif';
+  wrapText(ctx, r.intro, 70, 665, W - 140, 42);
+
+  // 底部：引导扫码
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 30px "Microsoft YaHei", sans-serif';
+  ctx.fillText('想知道你是哪种动物吗？', W / 2, 812);
+  ctx.fillStyle = 'rgba(246,241,255,.75)';
+  ctx.font = '24px "Microsoft YaHei", sans-serif';
+  ctx.fillText('扫码测测你的恋爱人格', W / 2, 856);
+
+  // 二维码占位框（上线后替换为真实二维码图片）
+  ctx.strokeStyle = 'rgba(255,255,255,.4)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
+  roundRect(ctx, W / 2 - 70, 880, 140, 140, 16); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(246,241,255,.5)';
+  ctx.font = '20px "Microsoft YaHei", sans-serif';
+  ctx.fillText('放你的二维码', W / 2, 955);
+
+  const img = cv.toDataURL('image/png');
+  $('shareCardImg').src = img;
+  $('shareCardImg').dataset.url = img;
+  $('shareModal').classList.remove('hidden');
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function wrapText(ctx, text, x, y, maxW, lineH) {
+  const chars = [...text];
+  let line = '', ly = y;
+  for (const ch of chars) {
+    if (ctx.measureText(line + ch).width > maxW) {
+      ctx.fillText(line, x, ly); ly += lineH; line = ch;
+    } else line += ch;
+  }
+  if (line) ctx.fillText(line, x, ly);
+}
+$('saveCardBtn').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = $('shareCardImg').dataset.url;
+  a.download = '我的恋爱人格卡片.png';
+  a.click();
+  toast('📥 已开始下载');
+});
+
+/* ================= 重测 ================= */
+function retry() {
+  current = 0; answers.length = 0; myType = null;
+  result.classList.add('hidden');
+  document.documentElement.style.setProperty('--accent', '#ff7ab8');
+  document.documentElement.style.setProperty('--accent2', '#ff9a62');
+  quiz.classList.remove('hidden');
+  animateQuestion();
+}
+
+/* ================= 朋友分享的完整报告（晒报告传播模式） ================= */
+(function checkShareView() {
+  const p = new URLSearchParams(location.search);
+  const type = p.get('share');
+  if (!type || !RESULTS[type]) return;  // 无效参数则走正常流程
+  const by = (p.get('by') || '一位朋友').slice(0, 12);
+  const r = RESULTS[type];
+  document.documentElement.style.setProperty('--accent', r.accent[0]);
+  document.documentElement.style.setProperty('--accent2', r.accent[1]);
+  landing.classList.add('hidden');
+  quiz.classList.add('hidden');
+  result.classList.remove('hidden');
+  myType = type;
+  result.innerHTML = `
+    <div class="card r-hero fade-in">
+      <div class="share-badge">🔓 由「${by}」分享的完整报告</div>
+      <span class="r-emoji">${r.emoji}</span>
+      <span class="r-type-chip" style="background:linear-gradient(135deg,${r.accent[0]},${r.accent[1]})">${r.label} · ${r.animal}</span>
+      <div class="r-title">TA 是「${r.animal}」</div>
+      <div class="r-sub">${r.pct}</div>
+      <div class="r-tagline">「${r.tagline}」</div>
+    </div>
+
+    <div class="card r-section fade-in" style="animation-delay:.1s">
+      <h3>TA 的恋爱底色</h3>
+      <p class="r-intro">${r.intro}</p>
+    </div>
+
+    <div class="card r-section fade-in" style="animation-delay:.18s">
+      <h3>三大核心特征</h3>
+      ${r.traits.map(t => `<div class="trait-item"><span class="dot">✦</span><span>${t}</span></div>`).join('')}
+    </div>
+
+    <div id="premiumArea" class="card r-section fade-in" style="animation-delay:.26s"></div>
+
+    <button class="btn" id="takeTestBtn">✨ 我也想知道自己是哪种动物 →</button>
+    <p class="demo-hint" style="margin-top:12px">3 分钟测出你的恋爱人格，看看你和 TA 合不合拍</p>`;
+  renderPremium(false);  // 完整报告内容（朋友视角，无解锁按钮）
+  $('takeTestBtn').addEventListener('click', () => {
+    location.href = location.origin + location.pathname;
+  });
+})();
+
+/* ================= 启动 ================= */
+$('startBtn').addEventListener('click', () => {
+  landing.classList.add('hidden');
+  quiz.classList.remove('hidden');
+  renderQuestion();
+  window.scrollTo({ top: 0 });
+});
+$('backBtn').addEventListener('click', back);
+</script>
+</body>
+</html>
