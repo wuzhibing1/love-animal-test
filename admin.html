@@ -89,7 +89,7 @@
     <button class="btn small ghost" id="dlCodesBtn">下载 CSV（上传平台用）</button>
 
     <h2 style="margin-top:22px">3 · 哈希配置（贴进测试页 index.html）</h2>
-    <p style="font-size:13px;color:var(--dim)">打开 <b>index.html</b>，搜索 <code>UNLOCK_CODE_HASHES</code>，把下面内容粘贴进那个数组里（保留原有的演示码行）。</p>
+    <p style="font-size:13px;color:var(--dim)">打开 <b>index.html</b>，搜索 <code>UNLOCK_CODE_HASHES</code>，把下面内容粘贴进那个数组里。<b style="color:#ff8f8f">⚠️ 哈希配置里没有明文码，明文码只在你自己手里的码表里——千万别把明文码写进 index.html（网站是公开的，写了等于免费送）。</b></p>
     <textarea id="hashArea" readonly style="height:120px"></textarea>
     <button class="btn small pink" id="copyHashBtn">复制哈希配置</button>
 
@@ -183,7 +183,7 @@ $('genBtn').addEventListener('click', () => {
   lastCodes = [];
   for (let i = 0; i < count; i++) lastCodes.push(genCode(prefix));
   $('codesArea').value = lastCodes.join('\n');
-  $('hashArea').value = lastCodes.map(c => `  '${sha256hex(c)}', // ${c}`).join('\n');
+  $('hashArea').value = lastCodes.map(c => `  '${sha256hex(c)}',`).join('\n');
   $('resultCard').classList.remove('hidden');
   $('resultCard').scrollIntoView({ behavior: 'smooth' });
   toast(`已生成 ${count} 个解锁码`);

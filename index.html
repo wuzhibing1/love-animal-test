@@ -292,7 +292,6 @@
     <input type="text" class="code-input" id="codeInput" placeholder="输入解锁码" autocomplete="off">
     <div class="err-msg" id="errMsg"></div>
     <button class="btn ghost" id="unlockBtn">确认解锁</button>
-    <p class="demo-hint">演示版本：输入 DEMO123 可免费预览</p>
   </div>
 </div>
 
@@ -429,15 +428,34 @@ const TYPE_KEY = { A: 'anxiety', V: 'avoidance' };
 let current = 0;
 const answers = [];   // 每题的 1~5 分
 let myType = null;
-const UNLOCK_CODE = 'DEMO123';
 const UNLOCK_KEY = 'loveAnimalUnlocked_v1';
 
 /* ================= 收费配置（卖家只需改这里，改完上传即可） ================= */
 const PAY_LINK = 'pay.html';  // ← 1. 你的付款链接填这里（目前是本项目的付款页 pay.html；以后接微信支付/卡密平台时换成新链接）
 const PAY_NOTE = '付款后请按付款页提示联系卖家领取解锁码';  // ← 2. 付款说明（可改）
 const UNLOCK_CODE_HASHES = [
-  'ac6ac0367f64f8f0b356b0d482caf684be1fb8f85dff321b402aac27a7377d24', // 演示码 DEMO123（正式上线可删）
-  // ← 3. 用 admin.html「解锁码生成器」批量生成码表后，把"哈希配置"粘贴到这里
+  // ⚠️ 只放哈希，绝不要把明文解锁码写进这里——本文件会公开在网站上，写明文等于免费送
+  'cd734533bbc9a65ea5e3928743f0d3fd92ba4c9e987eb9d347017683c902ed73',
+  '7eeafbf7a268e74d847bd5b6a62cf29e8b14a4eeb9d7aed50ca206f0669c930b',
+  '7724d1d0b8f2c26cfaef52d355937b35a792a9d835ca10c5e23d7e3b445ff9de',
+  'acdf35d9d52198ed2630ff8d5e102f3f0acf3552830de41c7d3ced4aabf5c755',
+  'a97f6888e011ed84edad8439709e32bf1df2d9d3f58ddf8e0e406a39131120e6',
+  '94eeb325e71c27bcb80c0ca35ebc5eb106b81b625f4ef7747f61f1b334be1dca',
+  'd1ac7ee94677dfc8a0c4d1e66bd612558b5fa012728b7eb6f72b41cc5009cdee',
+  'b178a30c1c87a28179409b15a577eafe9aac0cc333f418842bb8c9764bb27aee',
+  '03666db212ae9b8300600adcc57e8002051f39cb63bbccf8d773f3248e0a3c64',
+  '081c15b3f775f95cea0d4c2d48cee9b7b94d796cf8b8d6960be370bff7d9626d',
+  '8d79369ae4c46c3d4baf094b1311a03ee4eed2fa941153ca318c992191fea350',
+  '0ff65897c049c84a51a19a895cceefc2bedb390d4db6dee56e172b391166cf3b',
+  '2f15842cb9cc357d199430fa358b2cce4ac61f5ac28ef910163da1a158cdd13b',
+  'ce690f8086c974fee1f3da16e8f453d46a76ff3681047431efa273f1795c8b06',
+  '4d31e7f41ef0128ed992451a594b61b1434c87b88162fc9d444ce831c9967b2c',
+  '9f1f5241bf689a1ed8a89e9c9b96c2b21c3316b4d34f8f5b9fbefc4ebc4a31fd',
+  'e162814fb254be24a2a6fc965267c172b85c73db13f7063816e9558cd4ad2e3d',
+  '9d936c50a510400359ab3ef5565b6b79a2ef8587687605b8037f7488c5cb8ed7',
+  '6d83e2e865a3ad2ad6da4d1a4d5358ad8ad9b9b3ad84acb03b614419d612ab61',
+  '69ca3a53bd3d16a7e0da8e3c9c85cb8bbf9da36318baa06bcc3add846382765a',
+  // ← 码用完后再用 admin.html「解锁码生成器」生成新码表，把"哈希配置"粘贴到这里
 ];
 
 /* ================= 纯 JS SHA-256（无需服务器，本地 file:// 也能用） ================= */
@@ -611,7 +629,7 @@ function renderPremiumLocked() {
         <div>💌 给伴侣的一句话</div>
       </div>
       <button class="btn" id="openUnlockBtn">解锁完整报告 · ¥9.9</button>
-      <p class="demo-hint">演示版本：输入 DEMO123 可免费预览</p>
+      <p class="demo-hint">解锁码在付款后由卖家发放</p>
     </div>`;
   $('openUnlockBtn').addEventListener('click', () => openUnlock());
 }
