@@ -74,6 +74,7 @@
   }
   .animals-row{text-align:center;font-size:44px;letter-spacing:10px;margin-bottom:30px;animation:fadeUp .8s .2s ease both}
   .note{color:var(--text-dim);font-size:12px;text-align:center;margin-top:14px}
+  .restore-chip{margin-top:16px;font-size:14px;font-weight:600}
 
   /* ========== 答题页 ========== */
   #quiz{padding-top:22px}
@@ -429,6 +430,7 @@ let current = 0;
 const answers = [];   // 每题的 1~5 分
 let myType = null;
 const UNLOCK_KEY = 'loveAnimalUnlocked_v1';
+const RESULT_KEY = 'loveAnimalResult_v1';  // 保存测试结果，从付款页返回时恢复
 
 /* ================= 收费配置（卖家只需改这里，改完上传即可） ================= */
 const PAY_LINK = 'pay.html';  // ← 1. 你的付款链接填这里（目前是本项目的付款页 pay.html；以后接微信支付/卡密平台时换成新链接）
@@ -560,6 +562,7 @@ function finishQuiz() {
          : (anxiety > 30) ? 'anxious'
          : (avoidance > 30) ? 'avoidant'
          : 'secure';
+  localStorage.setItem(RESULT_KEY, JSON.stringify({ myType, ts: Date.now() }));
   showLoading();
   setTimeout(showResult, 1800);
 }
@@ -873,6 +876,7 @@ $('saveCardBtn').addEventListener('click', () => {
 /* ================= 重测 ================= */
 function retry() {
   current = 0; answers.length = 0; myType = null;
+  localStorage.removeItem(RESULT_KEY);
   result.classList.add('hidden');
   document.documentElement.style.setProperty('--accent', '#ff7ab8');
   document.documentElement.style.setProperty('--accent2', '#ff9a62');
@@ -921,6 +925,34 @@ function retry() {
   $('takeTestBtn').addEventListener('click', () => {
     location.href = location.origin + location.pathname;
   });
+})();
+
+/* ================= 返回恢复（从付款页回来直接回到结果页，无需重测） ================= */
+(function tryRestoreResult() {
+  const p = new URLSearchParams(location.search);
+  if (p.get('share')) return;  // 分享报告视图优先
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(RESULT_KEY) || 'null'); } catch (e) {}
+  if (!saved || !saved.myType || !RESULTS[saved.myType]) return;
+
+  const restoreNow = () => {
+    myType = saved.myType;
+    landing.classList.add('hidden');
+    quiz.classList.add('hidden');
+    showResult();
+  };
+  if (p.get('restore') === '1') {
+    restoreNow();  // 从付款页返回：直接恢复结果页
+    return;
+  }
+  // 普通访问：首页显示"查看上次结果"入口
+  const btn = $('startBtn');
+  if (!btn) return;
+  const chip = document.createElement('button');
+  chip.className = 'btn ghost restore-chip';
+  chip.textContent = '📖 查看上次的测试结果';
+  chip.addEventListener('click', restoreNow);
+  btn.after(chip);
 })();
 
 /* ================= 启动 ================= */
