@@ -96,6 +96,15 @@
     <p style="font-size:12px;color:var(--dim);margin-top:4px">预览（哈希配置，不含明文码）：</p>
     <textarea id="hashArea" readonly style="height:100px"></textarea>
 
+    <h2 style="margin-top:22px">4 · 上传码表到云端（一码一次核销）</h2>
+    <p style="font-size:13px;color:var(--dim)">腾讯云开发配置好后使用：输入管理密码，把本批码上传到云端数据库。上传后买家解锁时云端核销，<b style="color:#ffcf6e">一个码只能用一次</b>，朋友借码也无效。</p>
+    <input type="password" id="cloudPassword" placeholder="管理密码（云函数环境变量里设的）" autocomplete="off">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn small" id="uploadCodesBtn">☁️ 上传码表到云端</button>
+      <button class="btn small ghost" id="cloudStatsBtn">📊 查看云端码表状态</button>
+    </div>
+    <p style="font-size:13px;margin-top:10px;min-height:18px" id="cloudStatus"></p>
+
     <div class="warn">⚠️ 最后别忘了：在 index.html 搜索 <code>PAY_LINK</code>，填入你的卡密商品链接，用户点"购买完整报告"就会跳转到付款页。</div>
   </div>
 
@@ -229,6 +238,48 @@ $('saveCodesJsBtn').addEventListener('click', async () => {
   }
   toast('💾 已保存本地文件');
   $('liveStatus').innerHTML = '⚠️ <b style="color:#ffcf6e">文件已保存，但还没推上线——码现在还不能解锁！</b>告诉 Claude「推上线」，或点下方按钮检查。';
+});
+
+/* ========== 云端上传（腾讯云开发，一码一次核销） ========== */
+const CLOUD_URL = ''; // ← 填你的核销函数地址（和 index.html 里的 CLOUD_URL 相同）
+async function cloudCall(body) {
+  const res = await fetch(CLOUD_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+$('uploadCodesBtn').addEventListener('click', async () => {
+  const st = $('cloudStatus');
+  if (!CLOUD_URL) { st.innerHTML = '❌ 尚未配置云端函数地址（打开 admin.html 源码搜索 CLOUD_URL 填写）'; return; }
+  if (!lastCodes.length) { toast('先点「生成解锁码」'); return; }
+  const password = $('cloudPassword').value.trim();
+  if (!password) { toast('请输入管理密码'); return; }
+  st.innerHTML = '⏳ 正在上传 ' + lastCodes.length + ' 个码…';
+  try {
+    const r = await cloudCall({ action: 'addCodes', password, codes: lastCodes });
+    if (r.ok) st.innerHTML = '✅ <b style="color:#7ee0c3">上传成功</b>：新增 ' + r.added + ' 个，跳过重复 ' + r.skipped + ' 个';
+    else if (r.reason === 'auth') st.innerHTML = '❌ 管理密码错误';
+    else st.innerHTML = '❌ 上传失败：' + (r.msg || r.reason || '未知错误');
+  } catch (e) {
+    st.innerHTML = '❌ 网络错误：' + e.message;
+  }
+});
+$('cloudStatsBtn').addEventListener('click', async () => {
+  const st = $('cloudStatus');
+  if (!CLOUD_URL) { st.innerHTML = '❌ 尚未配置云端函数地址'; return; }
+  const password = $('cloudPassword').value.trim();
+  if (!password) { toast('请输入管理密码'); return; }
+  st.innerHTML = '⏳ 查询中…';
+  try {
+    const r = await cloudCall({ action: 'stats', password });
+    if (r.ok) st.innerHTML = '📊 云端码表：共 ' + r.total + ' 个，已用 ' + r.used + ' 个，<b style="color:#7ee0c3">剩余 ' + r.left + ' 个</b>';
+    else if (r.reason === 'auth') st.innerHTML = '❌ 管理密码错误';
+    else st.innerHTML = '❌ 查询失败：' + (r.msg || r.reason || '未知错误');
+  } catch (e) {
+    st.innerHTML = '❌ 网络错误：' + e.message;
+  }
 });
 
 /* 检查这批码的哈希是否已经在线上 codes.js 中 */

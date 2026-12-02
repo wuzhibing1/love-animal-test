@@ -436,6 +436,7 @@ const RESULT_KEY = 'loveAnimalResult_v1';  // 保存测试结果，从付款页�
 /* ================= 收费配置（卖家只需改这里，改完上传即可） ================= */
 const PAY_LINK = 'pay.html';  // ← 1. 你的付款链接填这里（目前是本项目的付款页 pay.html；以后接微信支付/卡密平台时换成新链接）
 const PAY_NOTE = '付款后请按付款页提示联系卖家领取解锁码';  // ← 2. 付款说明（可改）
+const CLOUD_URL = '';  // ← 3. 腾讯云开发核销函数地址（形如 https://xxx.service.tcloudbase.com/redeem）。填上后启用"一码一次"核销；留空则用本地哈希校验
 /* 解锁码哈希列表在 codes.js 中（由 admin.html「解锁码生成器」自动生成）。
    更新码表 = 替换 codes.js 后推送上线，不用再动本文件。 */
 if (typeof UNLOCK_CODE_HASHES === 'undefined') { globalThis.UNLOCK_CODE_HASHES = []; }
@@ -668,17 +669,44 @@ $('buyBtn').addEventListener('click', () => {
   }
   location.href = PAY_LINK;  // 同页跳转，用户付款后返回本页输入解锁码
 });
-$('unlockBtn').addEventListener('click', () => {
+$('unlockBtn').addEventListener('click', async () => {
   const code = $('codeInput').value.trim().toUpperCase();
-  if (isCodeValid(code)) {
-    localStorage.setItem(UNLOCK_KEY, '1');
-    $('unlockModal').classList.add('hidden');
-    renderPremium(true);
-    toast('🎉 解锁成功，完整报告已送达');
+  if (!code) { $('errMsg').textContent = '请输入解锁码'; return; }
+  if (CLOUD_URL) {
+    // 云端核销：一码一次
+    $('errMsg').textContent = '正在核销解锁码…';
+    let r;
+    try {
+      const res = await fetch(CLOUD_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'redeem', code }),
+      });
+      r = await res.json();
+    } catch (e) {
+      r = { ok: false, reason: 'error' };
+    }
+    if (r.ok) {
+      doUnlock();
+    } else if (r.reason === 'used') {
+      $('errMsg').textContent = '这个码已被使用过。如果码是你自己的但换了设备，请联系卖家重置';
+    } else if (r.reason === 'invalid') {
+      $('errMsg').textContent = '解锁码不正确，请检查后重试';
+    } else {
+      $('errMsg').textContent = '网络异常，请稍后重试';
+    }
   } else {
-    $('errMsg').textContent = '解锁码不正确，请检查后重试';
+    // 本地哈希校验（未配置云端时）
+    if (isCodeValid(code)) doUnlock();
+    else $('errMsg').textContent = '解锁码不正确，请检查后重试';
   }
 });
+function doUnlock() {
+  localStorage.setItem(UNLOCK_KEY, '1');
+  $('unlockModal').classList.add('hidden');
+  renderPremium(true);
+  toast('🎉 解锁成功，完整报告已送达');
+}
 $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlockBtn').click(); });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
 [ $('unlockModal'), $('shareModal'), $('shareReportModal') ].forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
