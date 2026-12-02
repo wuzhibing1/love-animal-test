@@ -88,18 +88,19 @@
     <button class="btn small" id="copyCodesBtn">复制码表</button>
     <button class="btn small ghost" id="dlCodesBtn">下载 CSV（上传平台用）</button>
 
-    <h2 style="margin-top:22px">3 · 哈希配置（贴进测试页 index.html）</h2>
-    <p style="font-size:13px;color:var(--dim)">打开 <b>index.html</b>，搜索 <code>UNLOCK_CODE_HASHES</code>，把下面内容粘贴进那个数组里。<b style="color:#ff8f8f">⚠️ 哈希配置里没有明文码，明文码只在你自己手里的码表里——千万别把明文码写进 index.html（网站是公开的，写了等于免费送）。</b></p>
-    <textarea id="hashArea" readonly style="height:120px"></textarea>
-    <button class="btn small pink" id="copyHashBtn">复制哈希配置</button>
+    <h2 style="margin-top:22px">3 · 一键保存 codes.js（让新码立即生效）</h2>
+    <p style="font-size:13px;color:var(--dim)">点下面按钮，把文件保存到项目文件夹（桌面"性格测试链接"），<b>覆盖里面原有的 codes.js</b>。保存后告诉 Claude「推上线」，新码即可解锁。<b style="color:#ff8f8f">⚠️ 文件里只有哈希没有明文码，明文码只在码表里，千万别把码表发给任何人。</b></p>
+    <button class="btn pink" id="saveCodesJsBtn">💾 保存 codes.js 到项目文件夹</button>
+    <p style="font-size:12px;color:var(--dim);margin-top:10px">预览（哈希配置，不含明文码）：</p>
+    <textarea id="hashArea" readonly style="height:100px"></textarea>
 
     <div class="warn">⚠️ 最后别忘了：在 index.html 搜索 <code>PAY_LINK</code>，填入你的卡密商品链接，用户点"购买完整报告"就会跳转到付款页。</div>
   </div>
 
   <div class="card">
     <h2>整体流程</h2>
-    <div class="step"><span class="n">1</span><span>在本页生成码表，<b>下载 CSV 上传到卡密平台</b>，设售价 ¥9.9，发布"卡密自动发货"商品</span></div>
-    <div class="step"><span class="n">2</span><span>把哈希配置粘贴进 <b>index.html</b>，并把 <b>PAY_LINK</b> 换成你的商品链接，上传网站</span></div>
+    <div class="step"><span class="n">1</span><span>在本页生成码表 → 点「💾 保存 codes.js」覆盖项目文件夹里的同名文件 → <b>下载 CSV 上传到卡密平台</b>，设售价 ¥6.6，发布"卡密自动发货"商品</span></div>
+    <div class="step"><span class="n">2</span><span>告诉 Claude「推上线」更新网站（约 1 分钟），新码表即生效</span></div>
     <div class="step"><span class="n">3</span><span>用户测完 → 点击购买 → 跳转付款 → 平台自动发码 → 回到测试页输入 → <b>自动解锁</b>，全程无需你操作</span></div>
     <div class="warn">说明：纯前端页面的付费锁理论上可以被懂技术的人绕过（改浏览器数据）。要绝对安全需要接后端（微信支付+服务器校验），那是下一阶段的升级。</div>
   </div>
@@ -176,20 +177,55 @@ function copyText(text, okMsg) {
   }
 }
 
+const CODES_JS_HEADER = `/* ============================================================
+   有效解锁码的 SHA-256 哈希列表
+   本文件由 admin.html「解锁码生成器」自动生成，替换后推送上线即可生效
+   ⚠️ 只放哈希，绝不要写明文解锁码（网站公开，写明文等于免费送）
+   ============================================================ */
+`;
 let lastCodes = [];
+let lastCodesJs = '';
 $('genBtn').addEventListener('click', () => {
   const prefix = ($('prefix').value.trim() || 'LOVE').toUpperCase();
   const count = Math.min(500, Math.max(1, Number($('count').value) || 20));
   lastCodes = [];
   for (let i = 0; i < count; i++) lastCodes.push(genCode(prefix));
+  const hashLines = lastCodes.map(c => `  '${sha256hex(c)}',`).join('\n');
+  lastCodesJs = CODES_JS_HEADER + 'const UNLOCK_CODE_HASHES = [\n' + hashLines + '\n];\n';
   $('codesArea').value = lastCodes.join('\n');
-  $('hashArea').value = lastCodes.map(c => `  '${sha256hex(c)}',`).join('\n');
+  $('hashArea').value = hashLines;
   $('resultCard').classList.remove('hidden');
   $('resultCard').scrollIntoView({ behavior: 'smooth' });
   toast(`已生成 ${count} 个解锁码`);
 });
 $('copyCodesBtn').addEventListener('click', () => copyText($('codesArea').value, '✅ 码表已复制'));
-$('copyHashBtn').addEventListener('click', () => copyText($('hashArea').value, '✅ 哈希配置已复制，粘贴进 index.html'));
+
+/* 一键保存 codes.js 到项目文件夹（Chrome/Edge 直接写入，其他浏览器自动下载） */
+$('saveCodesJsBtn').addEventListener('click', async () => {
+  if (!lastCodesJs) { toast('先点「生成解锁码」'); return; }
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: 'codes.js',
+        types: [{ description: 'JavaScript 文件', accept: { 'text/javascript': ['.js'] } }],
+      });
+      const w = await handle.createWritable();
+      await w.write(lastCodesJs);
+      await w.close();
+      toast('✅ codes.js 已保存！告诉 Claude「推上线」即可生效');
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;  // 用户取消保存
+      // 其他异常走下载回退
+    }
+  }
+  const blob = new Blob([lastCodesJs], { type: 'text/javascript' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'codes.js';
+  a.click();
+  toast('📥 codes.js 已下载，请把它放进项目文件夹覆盖旧文件');
+});
 $('dlCodesBtn').addEventListener('click', () => {
   const csv = '解锁码\n' + lastCodes.join('\n');
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });

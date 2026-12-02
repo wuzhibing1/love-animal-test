@@ -329,6 +329,7 @@
 
 <div id="toast"></div>
 
+<script src="codes.js?v=1"></script>
 <script>
 /* ================= 题目（原创，2 个维度各 10 题） ================= */
 const QUESTIONS = [
@@ -435,30 +436,9 @@ const RESULT_KEY = 'loveAnimalResult_v1';  // 保存测试结果，从付款页�
 /* ================= 收费配置（卖家只需改这里，改完上传即可） ================= */
 const PAY_LINK = 'pay.html';  // ← 1. 你的付款链接填这里（目前是本项目的付款页 pay.html；以后接微信支付/卡密平台时换成新链接）
 const PAY_NOTE = '付款后请按付款页提示联系卖家领取解锁码';  // ← 2. 付款说明（可改）
-const UNLOCK_CODE_HASHES = [
-  // ⚠️ 只放哈希，绝不要把明文解锁码写进这里——本文件会公开在网站上，写明文等于免费送
-  'cd734533bbc9a65ea5e3928743f0d3fd92ba4c9e987eb9d347017683c902ed73',
-  '7eeafbf7a268e74d847bd5b6a62cf29e8b14a4eeb9d7aed50ca206f0669c930b',
-  '7724d1d0b8f2c26cfaef52d355937b35a792a9d835ca10c5e23d7e3b445ff9de',
-  'acdf35d9d52198ed2630ff8d5e102f3f0acf3552830de41c7d3ced4aabf5c755',
-  'a97f6888e011ed84edad8439709e32bf1df2d9d3f58ddf8e0e406a39131120e6',
-  '94eeb325e71c27bcb80c0ca35ebc5eb106b81b625f4ef7747f61f1b334be1dca',
-  'd1ac7ee94677dfc8a0c4d1e66bd612558b5fa012728b7eb6f72b41cc5009cdee',
-  'b178a30c1c87a28179409b15a577eafe9aac0cc333f418842bb8c9764bb27aee',
-  '03666db212ae9b8300600adcc57e8002051f39cb63bbccf8d773f3248e0a3c64',
-  '081c15b3f775f95cea0d4c2d48cee9b7b94d796cf8b8d6960be370bff7d9626d',
-  '8d79369ae4c46c3d4baf094b1311a03ee4eed2fa941153ca318c992191fea350',
-  '0ff65897c049c84a51a19a895cceefc2bedb390d4db6dee56e172b391166cf3b',
-  '2f15842cb9cc357d199430fa358b2cce4ac61f5ac28ef910163da1a158cdd13b',
-  'ce690f8086c974fee1f3da16e8f453d46a76ff3681047431efa273f1795c8b06',
-  '4d31e7f41ef0128ed992451a594b61b1434c87b88162fc9d444ce831c9967b2c',
-  '9f1f5241bf689a1ed8a89e9c9b96c2b21c3316b4d34f8f5b9fbefc4ebc4a31fd',
-  'e162814fb254be24a2a6fc965267c172b85c73db13f7063816e9558cd4ad2e3d',
-  '9d936c50a510400359ab3ef5565b6b79a2ef8587687605b8037f7488c5cb8ed7',
-  '6d83e2e865a3ad2ad6da4d1a4d5358ad8ad9b9b3ad84acb03b614419d612ab61',
-  '69ca3a53bd3d16a7e0da8e3c9c85cb8bbf9da36318baa06bcc3add846382765a',
-  // ← 码用完后再用 admin.html「解锁码生成器」生成新码表，把"哈希配置"粘贴到这里
-];
+/* 解锁码哈希列表在 codes.js 中（由 admin.html「解锁码生成器」自动生成）。
+   更新码表 = 替换 codes.js 后推送上线，不用再动本文件。 */
+if (typeof UNLOCK_CODE_HASHES === 'undefined') { globalThis.UNLOCK_CODE_HASHES = []; }
 
 /* ================= 纯 JS SHA-256（无需服务器，本地 file:// 也能用） ================= */
 const SHA256_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
