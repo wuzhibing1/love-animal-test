@@ -91,7 +91,9 @@
     <h2 style="margin-top:22px">3 · 一键保存 codes.js（让新码立即生效）</h2>
     <p style="font-size:13px;color:var(--dim)">点下面按钮，把文件保存到项目文件夹（桌面"性格测试链接"），<b>覆盖里面原有的 codes.js</b>。保存后告诉 Claude「推上线」，新码即可解锁。<b style="color:#ff8f8f">⚠️ 文件里只有哈希没有明文码，明文码只在码表里，千万别把码表发给任何人。</b></p>
     <button class="btn pink" id="saveCodesJsBtn">💾 保存 codes.js 到项目文件夹</button>
-    <p style="font-size:12px;color:var(--dim);margin-top:10px">预览（哈希配置，不含明文码）：</p>
+    <button class="btn small ghost" id="checkLiveBtn" style="margin-top:10px">🔍 检查线上是否已生效</button>
+    <p style="font-size:13px;margin-top:10px;min-height:18px" id="liveStatus"></p>
+    <p style="font-size:12px;color:var(--dim);margin-top:4px">预览（哈希配置，不含明文码）：</p>
     <textarea id="hashArea" readonly style="height:100px"></textarea>
 
     <div class="warn">⚠️ 最后别忘了：在 index.html 搜索 <code>PAY_LINK</code>，填入你的卡密商品链接，用户点"购买完整报告"就会跳转到付款页。</div>
@@ -203,6 +205,7 @@ $('copyCodesBtn').addEventListener('click', () => copyText($('codesArea').value,
 /* 一键保存 codes.js 到项目文件夹（Chrome/Edge 直接写入，其他浏览器自动下载） */
 $('saveCodesJsBtn').addEventListener('click', async () => {
   if (!lastCodesJs) { toast('先点「生成解锁码」'); return; }
+  let saved = false;
   if (window.showSaveFilePicker) {
     try {
       const handle = await window.showSaveFilePicker({
@@ -212,19 +215,41 @@ $('saveCodesJsBtn').addEventListener('click', async () => {
       const w = await handle.createWritable();
       await w.write(lastCodesJs);
       await w.close();
-      toast('✅ codes.js 已保存！告诉 Claude「推上线」即可生效');
-      return;
+      saved = true;
     } catch (e) {
       if (e.name === 'AbortError') return;  // 用户取消保存
-      // 其他异常走下载回退
     }
   }
-  const blob = new Blob([lastCodesJs], { type: 'text/javascript' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'codes.js';
-  a.click();
-  toast('📥 codes.js 已下载，请把它放进项目文件夹覆盖旧文件');
+  if (!saved) {
+    const blob = new Blob([lastCodesJs], { type: 'text/javascript' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'codes.js';
+    a.click();
+  }
+  toast('💾 已保存本地文件');
+  $('liveStatus').innerHTML = '⚠️ <b style="color:#ffcf6e">文件已保存，但还没推上线——码现在还不能解锁！</b>告诉 Claude「推上线」，或点下方按钮检查。';
+});
+
+/* 检查这批码的哈希是否已经在线上 codes.js 中 */
+const LIVE_CODES_URL = 'https://wuzhibing1.github.io/love-animal-test/codes.js'; // ← 你的网站地址（换成自己的）
+$('checkLiveBtn').addEventListener('click', async () => {
+  const st = $('liveStatus');
+  if (!lastCodes || !lastCodes.length) { toast('先点「生成解锁码」'); return; }
+  st.innerHTML = '⏳ 正在检查线上码表…';
+  try {
+    const res = await fetch(LIVE_CODES_URL, { cache: 'no-store' });
+    if (!res.ok) { st.innerHTML = '❌ 无法访问线上 codes.js（网络问题或地址不对）'; return; }
+    const live = await res.text();
+    const firstHash = sha256hex(lastCodes[0]);
+    if (live.includes(firstHash)) {
+      st.innerHTML = '✅ <b style="color:#7ee0c3">这批码已上线生效</b>，买家可以正常解锁';
+    } else {
+      st.innerHTML = '❌ <b style="color:#ff8f8f">这批码还没上线</b>——保存 codes.js 后必须推上线才生效';
+    }
+  } catch (e) {
+    st.innerHTML = '❌ 检查失败：' + e.message;
+  }
 });
 $('dlCodesBtn').addEventListener('click', () => {
   const csv = '解锁码\n' + lastCodes.join('\n');
